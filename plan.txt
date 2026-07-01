@@ -1,0 +1,52 @@
+YouTube Summarizer MCP Server — Project Plan
+
+──────────────────────────────────────────
+
+ARCHITECTURE
+
+  User sends YouTube URL
+       ↓
+  MCP Server (summarizer.py)
+       ↓  extract_video_id() — regex parses 11-char ID
+       ↓  _fetch() — YouTubeTranscriptApi.get_transcript()
+       ↓
+  Returns plain text / timestamped lines / stats
+       ↓
+  Agent (OpenWork / Claude Desktop) displays or summarizes
+
+FILES
+
+  summarizer.py       — Main MCP server (3 tools, 3 resources, 1 prompt, logging)
+  yt-summarizer.py    — Original minimal version (tool only, no logging)
+  yt-summarizer1.py   — Version with file logging (older, don't use)
+  pyproject.toml      — Dependency config (fastmcp, youtube-transcript-api)
+  plan.txt            — This file
+
+MCP FEATURES
+
+  Tools:
+    get_youtube_transcript(url)       — Full plain-text transcript
+    search_transcript(url, keyword)   — Keyword search → timestamped lines
+    get_timestamped_transcript(url)   — Every line with [MM:SS]
+
+  Resources:
+    youtube://transcript/{video_id}           — Full plain text
+    youtube://transcript/{video_id}/segments  — Timestamped segments
+    youtube://transcript/{video_id}/stats     — Word count, duration, reading time
+
+  Prompt:
+    summarize_video(video_url, format_style)  — Prompt template for LLM
+
+  Logging:
+    File-only: youtube_mcp_server.log
+    (stdout reserved for MCP protocol transport)
+
+INTEGRATIONS
+
+  OpenWork:          opencode.jsonc  →  youtube-summarizer entry
+  Claude Desktop:    claude_desktop_config.json  →  yt-summarizer entry
+
+DEPENDENCIES
+
+  fastmcp                 — MCP server framework
+  youtube-transcript-api  — Fetch YouTube transcripts
